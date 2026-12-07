@@ -1,0 +1,7 @@
+# SENSITIVE properties for environment: PROD
+# Cifrar con la llave del ambiente: "![valorCifrado]". Se leen con el prefijo secure::
+# TODO: los valores en texto plano son temporales para la prueba en DEV; cifrarlos antes de subir al repositorio.
+
+acl:
+  clientId: "CHANGE_ME"
+  clientSecret: "CHANGE_ME"

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+      xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+      xmlns:http="http://www.mulesoft.org/schema/mule/http"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+        http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+    <sub-flow name="get-retenciones-clientSub_Flow">
+        <http:request method="GET" doc:name="GET ACL /withholdings" config-ref="acl-http-request-config"
+                      path="#['/' ++ vars.clienteId ++ '/withholdings']">
+            <http:headers>#[vars.aclHeaders]</http:headers>
+            <http:query-params>#[{ page: vars.page - 1, size: vars.size }]</http:query-params>
+            <http:response-validator>
+                <!-- Se aceptan todos los codigos: el error del ACL se traduce en acl-validate-response-subflow -->
+                <http:success-status-code-validator values="100..599"/>
+            </http:response-validator>
+        </http:request>
+    </sub-flow>
+</mule>

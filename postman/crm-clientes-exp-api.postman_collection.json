@@ -1,0 +1,1910 @@
+{
+  "info": {
+    "_postman_id": "1f24f0ee-37a0-40bc-8cde-5ca9a08cf0d4",
+    "name": "crm-clientes-exp-api",
+    "description": "I-03 Salesforce - ACL. exp -> test-acl.\nUsar env local o dev.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 Salesforce",
+      "description": "Consultas que usa el caso en Salesforce.",
+      "item": [
+        {
+          "name": "Consultas",
+          "item": [
+            {
+              "name": "Deudas",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "client_id",
+                    "value": "{{client_id}}"
+                  },
+                  {
+                    "key": "client_secret",
+                    "value": "{{client_secret}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/765432103/deudas?page=1&size=20",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "765432103",
+                    "deudas"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "size",
+                      "value": "20"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 200\", function () { pm.expect(pm.response.code).to.eql(200); });",
+                      "var b = pm.response.json();",
+                      "pm.test(\"meta\", function () {",
+                      "  pm.expect(b.meta._transactionId).to.eql(pm.environment.get(\"correlation_id\"));",
+                      "  pm.expect(b.meta).to.have.property(\"_rqDateTime\");",
+                      "});",
+                      "pm.test(\"headers\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"); });",
+                      "pm.test(\"data.deudas\", function () { pm.expect(b.data.deudas).to.be.an(\"array\"); pm.expect(b).to.have.property(\"_pagination\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Abonos y liquidaciones",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "client_id",
+                    "value": "{{client_id}}"
+                  },
+                  {
+                    "key": "client_secret",
+                    "value": "{{client_secret}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/765432103/abonos?fecha-inicio=2026-11-01&fecha-fin=2026-11-07&cuenta-corriente=123456789&medio-pago=DEBITO&page=1&size=20",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "765432103",
+                    "abonos"
+                  ],
+                  "query": [
+                    {
+                      "key": "fecha-inicio",
+                      "value": "2026-11-01"
+                    },
+                    {
+                      "key": "fecha-fin",
+                      "value": "2026-11-07"
+                    },
+                    {
+                      "key": "cuenta-corriente",
+                      "value": "123456789"
+                    },
+                    {
+                      "key": "medio-pago",
+                      "value": "DEBITO"
+                    },
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "size",
+                      "value": "20"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 200\", function () { pm.expect(pm.response.code).to.eql(200); });",
+                      "var b = pm.response.json();",
+                      "pm.test(\"meta\", function () {",
+                      "  pm.expect(b.meta._transactionId).to.eql(pm.environment.get(\"correlation_id\"));",
+                      "  pm.expect(b.meta).to.have.property(\"_rqDateTime\");",
+                      "});",
+                      "pm.test(\"headers\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"); });",
+                      "pm.test(\"data.abonosPorComercio\", function () { pm.expect(b.data.abonosPorComercio).to.be.an(\"array\"); pm.expect(b).to.have.property(\"_pagination\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Retenciones",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "client_id",
+                    "value": "{{client_id}}"
+                  },
+                  {
+                    "key": "client_secret",
+                    "value": "{{client_secret}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/765432103/retenciones?page=1&size=20",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "765432103",
+                    "retenciones"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "size",
+                      "value": "20"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 200\", function () { pm.expect(pm.response.code).to.eql(200); });",
+                      "var b = pm.response.json();",
+                      "pm.test(\"meta\", function () {",
+                      "  pm.expect(b.meta._transactionId).to.eql(pm.environment.get(\"correlation_id\"));",
+                      "  pm.expect(b.meta).to.have.property(\"_rqDateTime\");",
+                      "});",
+                      "pm.test(\"headers\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"); });",
+                      "pm.test(\"data.retenciones\", function () { pm.expect(b.data.retenciones).to.be.an(\"array\"); pm.expect(b).to.have.property(\"_pagination\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Retenciones - pagina 2",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "client_id",
+                    "value": "{{client_id}}"
+                  },
+                  {
+                    "key": "client_secret",
+                    "value": "{{client_secret}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/765432103/retenciones?page=2&size=5",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "765432103",
+                    "retenciones"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "2"
+                    },
+                    {
+                      "key": "size",
+                      "value": "5"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 200\", function () { pm.expect(pm.response.code).to.eql(200); });",
+                      "var b = pm.response.json();",
+                      "pm.test(\"meta\", function () {",
+                      "  pm.expect(b.meta._transactionId).to.eql(pm.environment.get(\"correlation_id\"));",
+                      "  pm.expect(b.meta).to.have.property(\"_rqDateTime\");",
+                      "});",
+                      "pm.test(\"headers\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"); });",
+                      "pm.test(\"data.retenciones\", function () { pm.expect(b.data.retenciones).to.be.an(\"array\"); pm.expect(b).to.have.property(\"_pagination\"); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Sin datos",
+          "item": [
+            {
+              "name": "Deudas sin datos",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "client_id",
+                    "value": "{{client_id}}"
+                  },
+                  {
+                    "key": "client_secret",
+                    "value": "{{client_secret}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  },
+                  {
+                    "key": "X-Mock-Status",
+                    "value": "empty"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/765432103/deudas",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "765432103",
+                    "deudas"
+                  ]
+                },
+                "description": "mock ACL"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 200\", function () { pm.expect(pm.response.code).to.eql(200); });",
+                      "var b = pm.response.json();",
+                      "pm.test(\"meta\", function () {",
+                      "  pm.expect(b.meta._transactionId).to.eql(pm.environment.get(\"correlation_id\"));",
+                      "  pm.expect(b.meta).to.have.property(\"_rqDateTime\");",
+                      "});",
+                      "pm.test(\"headers\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"); });",
+                      "pm.test(\"data.deudas\", function () { pm.expect(b.data.deudas).to.be.an(\"array\"); pm.expect(b.data.deudas.length).to.eql(0); pm.expect(b).to.have.property(\"_pagination\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Abonos sin datos",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "client_id",
+                    "value": "{{client_id}}"
+                  },
+                  {
+                    "key": "client_secret",
+                    "value": "{{client_secret}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  },
+                  {
+                    "key": "X-Mock-Status",
+                    "value": "empty"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/765432103/abonos?fecha-inicio=2026-11-01&fecha-fin=2026-11-07&cuenta-corriente=123456789&medio-pago=DEBITO",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "765432103",
+                    "abonos"
+                  ],
+                  "query": [
+                    {
+                      "key": "fecha-inicio",
+                      "value": "2026-11-01"
+                    },
+                    {
+                      "key": "fecha-fin",
+                      "value": "2026-11-07"
+                    },
+                    {
+                      "key": "cuenta-corriente",
+                      "value": "123456789"
+                    },
+                    {
+                      "key": "medio-pago",
+                      "value": "DEBITO"
+                    }
+                  ]
+                },
+                "description": "mock ACL"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 200\", function () { pm.expect(pm.response.code).to.eql(200); });",
+                      "var b = pm.response.json();",
+                      "pm.test(\"meta\", function () {",
+                      "  pm.expect(b.meta._transactionId).to.eql(pm.environment.get(\"correlation_id\"));",
+                      "  pm.expect(b.meta).to.have.property(\"_rqDateTime\");",
+                      "});",
+                      "pm.test(\"headers\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"); });",
+                      "pm.test(\"data.abonosPorComercio\", function () { pm.expect(b.data.abonosPorComercio).to.be.an(\"array\"); pm.expect(b.data.abonosPorComercio.length).to.eql(0); pm.expect(b).to.have.property(\"_pagination\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Retenciones sin datos",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "client_id",
+                    "value": "{{client_id}}"
+                  },
+                  {
+                    "key": "client_secret",
+                    "value": "{{client_secret}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  },
+                  {
+                    "key": "X-Mock-Status",
+                    "value": "empty"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/765432103/retenciones",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "765432103",
+                    "retenciones"
+                  ]
+                },
+                "description": "mock ACL"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 200\", function () { pm.expect(pm.response.code).to.eql(200); });",
+                      "var b = pm.response.json();",
+                      "pm.test(\"meta\", function () {",
+                      "  pm.expect(b.meta._transactionId).to.eql(pm.environment.get(\"correlation_id\"));",
+                      "  pm.expect(b.meta).to.have.property(\"_rqDateTime\");",
+                      "});",
+                      "pm.test(\"headers\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"); });",
+                      "pm.test(\"data.retenciones\", function () { pm.expect(b.data.retenciones).to.be.an(\"array\"); pm.expect(b.data.retenciones.length).to.eql(0); pm.expect(b).to.have.property(\"_pagination\"); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Errores a mostrar",
+          "item": [
+            {
+              "name": "Cliente no existe",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "client_id",
+                    "value": "{{client_id}}"
+                  },
+                  {
+                    "key": "client_secret",
+                    "value": "{{client_secret}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/111111111/deudas",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "111111111",
+                    "deudas"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 404\", function () { pm.expect(pm.response.code).to.eql(404); });",
+                      "var b = pm.response.json();",
+                      "pm.test(\"meta\", function () {",
+                      "  pm.expect(b.meta._transactionId).to.eql(pm.environment.get(\"correlation_id\"));",
+                      "  pm.expect(b.meta).to.have.property(\"_rqDateTime\");",
+                      "});",
+                      "pm.test(\"headers\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"); });",
+                      "pm.test(\"code CUSTOMER_NOT_FOUND\", function () { pm.expect(b.errors[0].code).to.eql(\"CUSTOMER_NOT_FOUND\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Rango de fechas invalido",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "client_id",
+                    "value": "{{client_id}}"
+                  },
+                  {
+                    "key": "client_secret",
+                    "value": "{{client_secret}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/765432103/abonos?fecha-inicio=2026-11-07&fecha-fin=2026-11-01&cuenta-corriente=123456789&medio-pago=DEBITO",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "765432103",
+                    "abonos"
+                  ],
+                  "query": [
+                    {
+                      "key": "fecha-inicio",
+                      "value": "2026-11-07"
+                    },
+                    {
+                      "key": "fecha-fin",
+                      "value": "2026-11-01"
+                    },
+                    {
+                      "key": "cuenta-corriente",
+                      "value": "123456789"
+                    },
+                    {
+                      "key": "medio-pago",
+                      "value": "DEBITO"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 422\", function () { pm.expect(pm.response.code).to.eql(422); });",
+                      "var b = pm.response.json();",
+                      "pm.test(\"meta\", function () {",
+                      "  pm.expect(b.meta._transactionId).to.eql(pm.environment.get(\"correlation_id\"));",
+                      "  pm.expect(b.meta).to.have.property(\"_rqDateTime\");",
+                      "});",
+                      "pm.test(\"headers\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"); });",
+                      "pm.test(\"code INVALID_DATE_RANGE\", function () { pm.expect(b.errors[0].code).to.eql(\"INVALID_DATE_RANGE\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Origen no disponible",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "client_id",
+                    "value": "{{client_id}}"
+                  },
+                  {
+                    "key": "client_secret",
+                    "value": "{{client_secret}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  },
+                  {
+                    "key": "X-Mock-Status",
+                    "value": "503"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/765432103/retenciones",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "765432103",
+                    "retenciones"
+                  ]
+                },
+                "description": "mock ACL"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 500\", function () { pm.expect(pm.response.code).to.eql(500); });",
+                      "var b = pm.response.json();",
+                      "pm.test(\"meta\", function () {",
+                      "  pm.expect(b.meta._transactionId).to.eql(pm.environment.get(\"correlation_id\"));",
+                      "  pm.expect(b.meta).to.have.property(\"_rqDateTime\");",
+                      "});",
+                      "pm.test(\"headers\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"); });",
+                      "pm.test(\"code ORIGIN_UNAVAILABLE\", function () { pm.expect(b.errors[0].code).to.eql(\"ORIGIN_UNAVAILABLE\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Origen timeout",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "client_id",
+                    "value": "{{client_id}}"
+                  },
+                  {
+                    "key": "client_secret",
+                    "value": "{{client_secret}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  },
+                  {
+                    "key": "X-Mock-Status",
+                    "value": "504"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/765432103/retenciones",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "765432103",
+                    "retenciones"
+                  ]
+                },
+                "description": "mock ACL"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 500\", function () { pm.expect(pm.response.code).to.eql(500); });",
+                      "var b = pm.response.json();",
+                      "pm.test(\"meta\", function () {",
+                      "  pm.expect(b.meta._transactionId).to.eql(pm.environment.get(\"correlation_id\"));",
+                      "  pm.expect(b.meta).to.have.property(\"_rqDateTime\");",
+                      "});",
+                      "pm.test(\"headers\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"); });",
+                      "pm.test(\"code ORIGIN_TIMEOUT\", function () { pm.expect(b.errors[0].code).to.eql(\"ORIGIN_TIMEOUT\"); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 QA",
+      "description": "Validaciones del contrato y errores del ACL.",
+      "item": [
+        {
+          "name": "Validaciones",
+          "item": [
+            {
+              "name": "RUT con guion",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "client_id",
+                    "value": "{{client_id}}"
+                  },
+                  {
+                    "key": "client_secret",
+                    "value": "{{client_secret}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/12345678-K/retenciones",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "12345678-K",
+                    "retenciones"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 400\", function () { pm.expect(pm.response.code).to.eql(400); });",
+                      "var b = pm.response.json();",
+                      "pm.test(\"meta\", function () {",
+                      "  pm.expect(b.meta._transactionId).to.eql(pm.environment.get(\"correlation_id\"));",
+                      "  pm.expect(b.meta).to.have.property(\"_rqDateTime\");",
+                      "});",
+                      "pm.test(\"headers\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"); });",
+                      "pm.test(\"code BAD_REQUEST\", function () { pm.expect(b.errors[0].code).to.eql(\"BAD_REQUEST\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "page=0",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "client_id",
+                    "value": "{{client_id}}"
+                  },
+                  {
+                    "key": "client_secret",
+                    "value": "{{client_secret}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/765432103/deudas?page=0",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "765432103",
+                    "deudas"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "0"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 400\", function () { pm.expect(pm.response.code).to.eql(400); });",
+                      "var b = pm.response.json();",
+                      "pm.test(\"meta\", function () {",
+                      "  pm.expect(b.meta._transactionId).to.eql(pm.environment.get(\"correlation_id\"));",
+                      "  pm.expect(b.meta).to.have.property(\"_rqDateTime\");",
+                      "});",
+                      "pm.test(\"headers\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"); });",
+                      "pm.test(\"code BAD_REQUEST\", function () { pm.expect(b.errors[0].code).to.eql(\"BAD_REQUEST\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "size=101",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "client_id",
+                    "value": "{{client_id}}"
+                  },
+                  {
+                    "key": "client_secret",
+                    "value": "{{client_secret}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/765432103/deudas?size=101",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "765432103",
+                    "deudas"
+                  ],
+                  "query": [
+                    {
+                      "key": "size",
+                      "value": "101"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 400\", function () { pm.expect(pm.response.code).to.eql(400); });",
+                      "var b = pm.response.json();",
+                      "pm.test(\"meta\", function () {",
+                      "  pm.expect(b.meta._transactionId).to.eql(pm.environment.get(\"correlation_id\"));",
+                      "  pm.expect(b.meta).to.have.property(\"_rqDateTime\");",
+                      "});",
+                      "pm.test(\"headers\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"); });",
+                      "pm.test(\"code BAD_REQUEST\", function () { pm.expect(b.errors[0].code).to.eql(\"BAD_REQUEST\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Abonos sin filtros",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "client_id",
+                    "value": "{{client_id}}"
+                  },
+                  {
+                    "key": "client_secret",
+                    "value": "{{client_secret}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/765432103/abonos?page=1&size=20",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "765432103",
+                    "abonos"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "size",
+                      "value": "20"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 400\", function () { pm.expect(pm.response.code).to.eql(400); });",
+                      "var b = pm.response.json();",
+                      "pm.test(\"meta\", function () {",
+                      "  pm.expect(b.meta._transactionId).to.eql(pm.environment.get(\"correlation_id\"));",
+                      "  pm.expect(b.meta).to.have.property(\"_rqDateTime\");",
+                      "});",
+                      "pm.test(\"headers\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"); });",
+                      "pm.test(\"code BAD_REQUEST\", function () { pm.expect(b.errors[0].code).to.eql(\"BAD_REQUEST\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "fecha-fin < fecha-inicio",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "client_id",
+                    "value": "{{client_id}}"
+                  },
+                  {
+                    "key": "client_secret",
+                    "value": "{{client_secret}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/765432103/abonos?fecha-inicio=2026-11-07&fecha-fin=2026-11-01&cuenta-corriente=123456789&medio-pago=DEBITO",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "765432103",
+                    "abonos"
+                  ],
+                  "query": [
+                    {
+                      "key": "fecha-inicio",
+                      "value": "2026-11-07"
+                    },
+                    {
+                      "key": "fecha-fin",
+                      "value": "2026-11-01"
+                    },
+                    {
+                      "key": "cuenta-corriente",
+                      "value": "123456789"
+                    },
+                    {
+                      "key": "medio-pago",
+                      "value": "DEBITO"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 422\", function () { pm.expect(pm.response.code).to.eql(422); });",
+                      "var b = pm.response.json();",
+                      "pm.test(\"meta\", function () {",
+                      "  pm.expect(b.meta._transactionId).to.eql(pm.environment.get(\"correlation_id\"));",
+                      "  pm.expect(b.meta).to.have.property(\"_rqDateTime\");",
+                      "});",
+                      "pm.test(\"headers\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"); });",
+                      "pm.test(\"code INVALID_DATE_RANGE\", function () { pm.expect(b.errors[0].code).to.eql(\"INVALID_DATE_RANGE\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Rango > 31 dias",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "client_id",
+                    "value": "{{client_id}}"
+                  },
+                  {
+                    "key": "client_secret",
+                    "value": "{{client_secret}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/765432103/abonos?fecha-inicio=2026-09-01&fecha-fin=2026-11-07&cuenta-corriente=123456789&medio-pago=DEBITO",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "765432103",
+                    "abonos"
+                  ],
+                  "query": [
+                    {
+                      "key": "fecha-inicio",
+                      "value": "2026-09-01"
+                    },
+                    {
+                      "key": "fecha-fin",
+                      "value": "2026-11-07"
+                    },
+                    {
+                      "key": "cuenta-corriente",
+                      "value": "123456789"
+                    },
+                    {
+                      "key": "medio-pago",
+                      "value": "DEBITO"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 422\", function () { pm.expect(pm.response.code).to.eql(422); });",
+                      "var b = pm.response.json();",
+                      "pm.test(\"meta\", function () {",
+                      "  pm.expect(b.meta._transactionId).to.eql(pm.environment.get(\"correlation_id\"));",
+                      "  pm.expect(b.meta).to.have.property(\"_rqDateTime\");",
+                      "});",
+                      "pm.test(\"headers\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"); });",
+                      "pm.test(\"code INVALID_DATE_RANGE\", function () { pm.expect(b.errors[0].code).to.eql(\"INVALID_DATE_RANGE\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "medio-pago no permitido",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "client_id",
+                    "value": "{{client_id}}"
+                  },
+                  {
+                    "key": "client_secret",
+                    "value": "{{client_secret}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/765432103/abonos?fecha-inicio=2026-11-01&fecha-fin=2026-11-07&cuenta-corriente=123456789&medio-pago=XYZ",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "765432103",
+                    "abonos"
+                  ],
+                  "query": [
+                    {
+                      "key": "fecha-inicio",
+                      "value": "2026-11-01"
+                    },
+                    {
+                      "key": "fecha-fin",
+                      "value": "2026-11-07"
+                    },
+                    {
+                      "key": "cuenta-corriente",
+                      "value": "123456789"
+                    },
+                    {
+                      "key": "medio-pago",
+                      "value": "XYZ"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 422\", function () { pm.expect(pm.response.code).to.eql(422); });",
+                      "var b = pm.response.json();",
+                      "pm.test(\"meta\", function () {",
+                      "  pm.expect(b.meta._transactionId).to.eql(pm.environment.get(\"correlation_id\"));",
+                      "  pm.expect(b.meta).to.have.property(\"_rqDateTime\");",
+                      "});",
+                      "pm.test(\"headers\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"); });",
+                      "pm.test(\"code VALUE_NOT_ALLOWED\", function () { pm.expect(b.errors[0].code).to.eql(\"VALUE_NOT_ALLOWED\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Metodo POST",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "client_id",
+                    "value": "{{client_id}}"
+                  },
+                  {
+                    "key": "client_secret",
+                    "value": "{{client_secret}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/765432103/deudas",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "765432103",
+                    "deudas"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 405\", function () { pm.expect(pm.response.code).to.eql(405); });",
+                      "var b = pm.response.json();",
+                      "pm.test(\"meta\", function () {",
+                      "  pm.expect(b.meta._transactionId).to.eql(pm.environment.get(\"correlation_id\"));",
+                      "  pm.expect(b.meta).to.have.property(\"_rqDateTime\");",
+                      "});",
+                      "pm.test(\"headers\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"); });",
+                      "pm.test(\"code METHOD_NOT_ALLOWED\", function () { pm.expect(b.errors[0].code).to.eql(\"METHOD_NOT_ALLOWED\"); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Errores ACL mock",
+          "item": [
+            {
+              "name": "ACL 400",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "client_id",
+                    "value": "{{client_id}}"
+                  },
+                  {
+                    "key": "client_secret",
+                    "value": "{{client_secret}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  },
+                  {
+                    "key": "X-Mock-Status",
+                    "value": "400"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/765432103/deudas",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "765432103",
+                    "deudas"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 400\", function () { pm.expect(pm.response.code).to.eql(400); });",
+                      "var b = pm.response.json();",
+                      "pm.test(\"meta\", function () {",
+                      "  pm.expect(b.meta._transactionId).to.eql(pm.environment.get(\"correlation_id\"));",
+                      "  pm.expect(b.meta).to.have.property(\"_rqDateTime\");",
+                      "});",
+                      "pm.test(\"headers\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"); });",
+                      "pm.test(\"code BAD_REQUEST\", function () { pm.expect(b.errors[0].code).to.eql(\"BAD_REQUEST\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "ACL 401",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "client_id",
+                    "value": "{{client_id}}"
+                  },
+                  {
+                    "key": "client_secret",
+                    "value": "{{client_secret}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  },
+                  {
+                    "key": "X-Mock-Status",
+                    "value": "401"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/765432103/deudas",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "765432103",
+                    "deudas"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 500\", function () { pm.expect(pm.response.code).to.eql(500); });",
+                      "var b = pm.response.json();",
+                      "pm.test(\"meta\", function () {",
+                      "  pm.expect(b.meta._transactionId).to.eql(pm.environment.get(\"correlation_id\"));",
+                      "  pm.expect(b.meta).to.have.property(\"_rqDateTime\");",
+                      "});",
+                      "pm.test(\"headers\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"); });",
+                      "pm.test(\"code INTERNAL_ERROR\", function () { pm.expect(b.errors[0].code).to.eql(\"INTERNAL_ERROR\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "ACL 403",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "client_id",
+                    "value": "{{client_id}}"
+                  },
+                  {
+                    "key": "client_secret",
+                    "value": "{{client_secret}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  },
+                  {
+                    "key": "X-Mock-Status",
+                    "value": "403"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/765432103/deudas",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "765432103",
+                    "deudas"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 500\", function () { pm.expect(pm.response.code).to.eql(500); });",
+                      "var b = pm.response.json();",
+                      "pm.test(\"meta\", function () {",
+                      "  pm.expect(b.meta._transactionId).to.eql(pm.environment.get(\"correlation_id\"));",
+                      "  pm.expect(b.meta).to.have.property(\"_rqDateTime\");",
+                      "});",
+                      "pm.test(\"headers\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"); });",
+                      "pm.test(\"code INTERNAL_ERROR\", function () { pm.expect(b.errors[0].code).to.eql(\"INTERNAL_ERROR\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "ACL 404",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "client_id",
+                    "value": "{{client_id}}"
+                  },
+                  {
+                    "key": "client_secret",
+                    "value": "{{client_secret}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  },
+                  {
+                    "key": "X-Mock-Status",
+                    "value": "404"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/765432103/deudas",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "765432103",
+                    "deudas"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 404\", function () { pm.expect(pm.response.code).to.eql(404); });",
+                      "var b = pm.response.json();",
+                      "pm.test(\"meta\", function () {",
+                      "  pm.expect(b.meta._transactionId).to.eql(pm.environment.get(\"correlation_id\"));",
+                      "  pm.expect(b.meta).to.have.property(\"_rqDateTime\");",
+                      "});",
+                      "pm.test(\"headers\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"); });",
+                      "pm.test(\"code CUSTOMER_NOT_FOUND\", function () { pm.expect(b.errors[0].code).to.eql(\"CUSTOMER_NOT_FOUND\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "ACL 422 abonos",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "client_id",
+                    "value": "{{client_id}}"
+                  },
+                  {
+                    "key": "client_secret",
+                    "value": "{{client_secret}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  },
+                  {
+                    "key": "X-Mock-Status",
+                    "value": "422"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/765432103/abonos?fecha-inicio=2026-11-01&fecha-fin=2026-11-07&cuenta-corriente=123456789&medio-pago=DEBITO",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "765432103",
+                    "abonos"
+                  ],
+                  "query": [
+                    {
+                      "key": "fecha-inicio",
+                      "value": "2026-11-01"
+                    },
+                    {
+                      "key": "fecha-fin",
+                      "value": "2026-11-07"
+                    },
+                    {
+                      "key": "cuenta-corriente",
+                      "value": "123456789"
+                    },
+                    {
+                      "key": "medio-pago",
+                      "value": "DEBITO"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 422\", function () { pm.expect(pm.response.code).to.eql(422); });",
+                      "var b = pm.response.json();",
+                      "pm.test(\"meta\", function () {",
+                      "  pm.expect(b.meta._transactionId).to.eql(pm.environment.get(\"correlation_id\"));",
+                      "  pm.expect(b.meta).to.have.property(\"_rqDateTime\");",
+                      "});",
+                      "pm.test(\"headers\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"); });",
+                      "pm.test(\"code INVALID_DATE_RANGE\", function () { pm.expect(b.errors[0].code).to.eql(\"INVALID_DATE_RANGE\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "ACL 429",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "client_id",
+                    "value": "{{client_id}}"
+                  },
+                  {
+                    "key": "client_secret",
+                    "value": "{{client_secret}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  },
+                  {
+                    "key": "X-Mock-Status",
+                    "value": "429"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/765432103/deudas",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "765432103",
+                    "deudas"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 500\", function () { pm.expect(pm.response.code).to.eql(500); });",
+                      "var b = pm.response.json();",
+                      "pm.test(\"meta\", function () {",
+                      "  pm.expect(b.meta._transactionId).to.eql(pm.environment.get(\"correlation_id\"));",
+                      "  pm.expect(b.meta).to.have.property(\"_rqDateTime\");",
+                      "});",
+                      "pm.test(\"headers\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"); });",
+                      "pm.test(\"code ORIGIN_UNAVAILABLE\", function () { pm.expect(b.errors[0].code).to.eql(\"ORIGIN_UNAVAILABLE\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "ACL 500",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "client_id",
+                    "value": "{{client_id}}"
+                  },
+                  {
+                    "key": "client_secret",
+                    "value": "{{client_secret}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  },
+                  {
+                    "key": "X-Mock-Status",
+                    "value": "500"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/765432103/deudas",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "765432103",
+                    "deudas"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 500\", function () { pm.expect(pm.response.code).to.eql(500); });",
+                      "var b = pm.response.json();",
+                      "pm.test(\"meta\", function () {",
+                      "  pm.expect(b.meta._transactionId).to.eql(pm.environment.get(\"correlation_id\"));",
+                      "  pm.expect(b.meta).to.have.property(\"_rqDateTime\");",
+                      "});",
+                      "pm.test(\"headers\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"); });",
+                      "pm.test(\"code ORIGIN_ERROR\", function () { pm.expect(b.errors[0].code).to.eql(\"ORIGIN_ERROR\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "ACL 502 abonos",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "client_id",
+                    "value": "{{client_id}}"
+                  },
+                  {
+                    "key": "client_secret",
+                    "value": "{{client_secret}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  },
+                  {
+                    "key": "X-Mock-Status",
+                    "value": "502"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/765432103/abonos?fecha-inicio=2026-11-01&fecha-fin=2026-11-07&cuenta-corriente=123456789&medio-pago=DEBITO",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "765432103",
+                    "abonos"
+                  ],
+                  "query": [
+                    {
+                      "key": "fecha-inicio",
+                      "value": "2026-11-01"
+                    },
+                    {
+                      "key": "fecha-fin",
+                      "value": "2026-11-07"
+                    },
+                    {
+                      "key": "cuenta-corriente",
+                      "value": "123456789"
+                    },
+                    {
+                      "key": "medio-pago",
+                      "value": "DEBITO"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 500\", function () { pm.expect(pm.response.code).to.eql(500); });",
+                      "var b = pm.response.json();",
+                      "pm.test(\"meta\", function () {",
+                      "  pm.expect(b.meta._transactionId).to.eql(pm.environment.get(\"correlation_id\"));",
+                      "  pm.expect(b.meta).to.have.property(\"_rqDateTime\");",
+                      "});",
+                      "pm.test(\"headers\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"); });",
+                      "pm.test(\"code ORIGIN_ERROR\", function () { pm.expect(b.errors[0].code).to.eql(\"ORIGIN_ERROR\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "ACL 503",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "client_id",
+                    "value": "{{client_id}}"
+                  },
+                  {
+                    "key": "client_secret",
+                    "value": "{{client_secret}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  },
+                  {
+                    "key": "X-Mock-Status",
+                    "value": "503"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/765432103/retenciones",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "765432103",
+                    "retenciones"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 500\", function () { pm.expect(pm.response.code).to.eql(500); });",
+                      "var b = pm.response.json();",
+                      "pm.test(\"meta\", function () {",
+                      "  pm.expect(b.meta._transactionId).to.eql(pm.environment.get(\"correlation_id\"));",
+                      "  pm.expect(b.meta).to.have.property(\"_rqDateTime\");",
+                      "});",
+                      "pm.test(\"headers\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"); });",
+                      "pm.test(\"code ORIGIN_UNAVAILABLE\", function () { pm.expect(b.errors[0].code).to.eql(\"ORIGIN_UNAVAILABLE\"); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "ACL 504",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "client_id",
+                    "value": "{{client_id}}"
+                  },
+                  {
+                    "key": "client_secret",
+                    "value": "{{client_secret}}"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  },
+                  {
+                    "key": "X-Mock-Status",
+                    "value": "504"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/765432103/retenciones",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "765432103",
+                    "retenciones"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 500\", function () { pm.expect(pm.response.code).to.eql(500); });",
+                      "var b = pm.response.json();",
+                      "pm.test(\"meta\", function () {",
+                      "  pm.expect(b.meta._transactionId).to.eql(pm.environment.get(\"correlation_id\"));",
+                      "  pm.expect(b.meta).to.have.property(\"_rqDateTime\");",
+                      "});",
+                      "pm.test(\"headers\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.eql(\"no-store\"); });",
+                      "pm.test(\"code ORIGIN_TIMEOUT\", function () { pm.expect(b.errors[0].code).to.eql(\"ORIGIN_TIMEOUT\"); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Seguridad",
+          "item": [
+            {
+              "name": "Sin credenciales",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Correlation-ID",
+                    "value": "{{correlation_id}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/clientes/765432103/deudas",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "765432103",
+                    "deudas"
+                  ]
+                },
+                "description": "solo dev (API Manager)"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"status 401\", function () { pm.expect(pm.response.code).to.eql(401); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

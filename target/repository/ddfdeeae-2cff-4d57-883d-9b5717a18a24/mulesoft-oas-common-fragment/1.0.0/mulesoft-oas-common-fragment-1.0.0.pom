@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>ddfdeeae-2cff-4d57-883d-9b5717a18a24</groupId>
+  <artifactId>mulesoft-oas-common-fragment</artifactId>
+  <version>1.0.0</version>
+  <name>mulesoft-oas-common-fragment</name>
+  <properties>
+    <apiVersion>v1</apiVersion>
+    <mainFile>mulesoft-oas-common-fragment.yaml</mainFile>
+    <status>published</status>
+    <commitId>3d4e3ec122875c1fff2d2a48f42ad4b69e0bea23</commitId>
+    <projectId>85911389-f629-4aff-9217-473f43d20926</projectId>
+    <branchId>master</branchId>
+  </properties>
+  <repositories>
+    <repository>
+      <id>anypoint-exchange</id>
+      <url>http://maven.anypoint.mulesoft.com/api/v3/maven</url>
+    </repository>
+  </repositories>
+</project>

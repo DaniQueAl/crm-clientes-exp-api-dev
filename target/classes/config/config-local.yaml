@@ -1,0 +1,17 @@
+# NON-sensitive properties for environment: LOCAL
+
+api:
+  autodiscovery: "21335380"
+
+http:
+  host: "0.0.0.0"
+  port: "8081"
+
+acl:
+  protocol: "HTTPS"
+  host: "test-acl-sv8bi0.ee5no5.usa-e1.cloudhub.io"
+  port: "443"
+  # Salesforce espera 30 s (RNF-01); los reintentos los hace la System API
+  responseTimeout: "25000"
+  # Propaga X-Mock-Status al ACL (solo DEV/mock, insumo System API 1.6)
+  allowMockStatus: "true"

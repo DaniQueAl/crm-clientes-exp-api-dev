@@ -1,0 +1,20 @@
+# Properties common to ALL environments.
+# Environment-specific values go in config-<env>.yaml; sensitive values in config-secure-<env>.yaml
+
+api:
+  name: "crm-clientes-exp-api"
+  version: "v1"
+  fullVersion: "1.0.0"
+  basePath: "/api/v1"
+
+# meta._clienteId = RUT de la organizacion consumidora (I-03, data mapping). PENDIENTE confirmar valor con Transbank.
+meta:
+  clienteId: "99999999-9"
+
+# System API (test-acl -> API Clientes ACL)
+acl:
+  basePath: "/api/v1/merchants"
+  # Regla del ACL: endDate a no mas de 31 dias de startDate (I-03 S10)
+  maxRangeDays: "31"
+  # abonosPorDia se devuelve completo (I-03 4.3.3): se pide una pagina grande
+  payoutsPageSize: "100"

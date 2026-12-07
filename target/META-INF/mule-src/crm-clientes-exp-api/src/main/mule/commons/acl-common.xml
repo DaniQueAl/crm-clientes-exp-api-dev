@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+      xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+      xmlns:http="http://www.mulesoft.org/schema/mule/http"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+        http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+
+    <!-- Contexto de la consulta: se toma del listener ANTES de llamar al ACL (el request reemplaza attributes) -->
+    <sub-flow name="init-request-subflow">
+        <ee:transform doc:name="Contexto de la consulta">
+            <ee:variables>
+                <ee:set-variable variableName="rqDateTime"><![CDATA[now() as String {format: "yyyy-MM-dd'T'HH:mm:ss"}]]></ee:set-variable>
+                <ee:set-variable variableName="clienteId"><![CDATA[attributes.uriParams.clienteId]]></ee:set-variable>
+                <ee:set-variable variableName="query"><![CDATA[attributes.queryParams]]></ee:set-variable>
+                <ee:set-variable variableName="page"><![CDATA[(attributes.queryParams.page default "1") as Number]]></ee:set-variable>
+                <ee:set-variable variableName="size"><![CDATA[(attributes.queryParams.size default "20") as Number]]></ee:set-variable>
+                <ee:set-variable variableName="aclHeaders"><![CDATA[%dw 2.0
+output application/java
+var mock = attributes.headers.'x-mock-status'
+---
+{
+    "client_id": p('secure::acl.clientId'),
+    "client_secret": p('secure::acl.clientSecret'),
+    "X-Correlation-ID": correlationId,
+    "Accept": "application/json"
+} ++ (if (p('acl.allowMockStatus') == "true" and mock != null) { "X-Mock-Status": mock } else {})]]></ee:set-variable>
+                <ee:set-variable variableName="audit"><![CDATA[%dw 2.0
+import * from dwl::Common
+output application/java
+---
+{
+    consumer: attributes.headers.'client_id' default attributes.headers.'x-client-id',
+    clienteId: mask(attributes.uriParams.clienteId),
+    cuentaCorriente: if (attributes.queryParams.'cuenta-corriente' != null) mask(attributes.queryParams.'cuenta-corriente') else null,
+    recurso: attributes.requestPath
+}]]></ee:set-variable>
+            </ee:variables>
+        </ee:transform>
+        <logger level="INFO" category="crm-clientes-exp-api.audit" doc:name="Auditoria (RNF-08)"
+                message='#[write({event: "REQUEST", correlationId: correlationId} ++ vars.audit, "application/json", {indent: false, skipNullOn: "everywhere"})]'/>
+    </sub-flow>
+
+    <!-- Si el ACL responde 4xx/5xx se traduce al catalogo I-03 y se corta el flujo (sin datos parciales) -->
+    <sub-flow name="acl-validate-response-subflow">
+        <choice doc:name="Respuesta ACL">
+            <when expression="#[(attributes.statusCode default 500) &gt;= 400]">
+                <ee:transform doc:name="errorInfo desde ACL">
+                    <ee:variables>
+                        <ee:set-variable variableName="errorInfo"><![CDATA[%dw 2.0
+import * from dwl::Common
+output application/java
+---
+fromAclError(attributes.statusCode, payload)]]></ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+                <logger level="WARN" category="crm-clientes-exp-api.acl" doc:name="Error ACL"
+                        message='#[write({event: "ACL_ERROR", correlationId: correlationId, aclStatus: attributes.statusCode, aclCode: if (payload is Object) payload.errors[0].code else null, amznRequestId: attributes.headers."x-amzn-requestid"}, "application/json", {indent: false})]'/>
+                <raise-error type="APP:ORIGIN" description="El ACL respondio con error"/>
+            </when>
+            <otherwise>
+                <logger level="DEBUG" category="crm-clientes-exp-api.acl" doc:name="OK ACL"
+                        message='#[write({event: "ACL_OK", correlationId: correlationId, amznRequestId: attributes.headers."x-amzn-requestid"}, "application/json", {indent: false})]'/>
+            </otherwise>
+        </choice>
+    </sub-flow>
+</mule>

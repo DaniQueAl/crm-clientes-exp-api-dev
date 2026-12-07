@@ -1,0 +1,49 @@
+meta {
+  name: Abonos sin datos
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{base_url}}/clientes/765432103/abonos?fecha-inicio=2026-11-01&fecha-fin=2026-11-07&cuenta-corriente=123456789&medio-pago=DEBITO
+  body: none
+  auth: none
+}
+
+params:query {
+  fecha-inicio: 2026-11-01
+  fecha-fin: 2026-11-07
+  cuenta-corriente: 123456789
+  medio-pago: DEBITO
+}
+
+headers {
+  client_id: {{client_id}}
+  client_secret: {{client_secret}}
+  Accept: application/json
+  X-Correlation-ID: {{correlation_id}}
+  X-Mock-Status: empty
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+  const b = res.getBody();
+  test("meta", function () {
+    expect(b.meta._transactionId).to.equal(bru.getEnvVar("correlation_id"));
+    expect(b.meta).to.have.property("_rqDateTime");
+  });
+  test("headers", function () {
+    expect(res.getHeader("cache-control")).to.equal("no-store");
+  });
+  test("data.abonosPorComercio", function () {
+    expect(b.data.abonosPorComercio).to.be.an("array");
+    expect(b.data.abonosPorComercio.length).to.equal(0);
+    expect(b).to.have.property("_pagination");
+  });
+}
+
+docs {
+  mock ACL
+}

@@ -1,0 +1,26 @@
+meta {
+  name: Sin credenciales
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base_url}}/clientes/765432103/deudas
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+  X-Correlation-ID: {{correlation_id}}
+}
+
+tests {
+  test("status 401", function () {
+    expect(res.getStatus()).to.equal(401);
+  });
+}
+
+docs {
+  solo dev (API Manager)
+}

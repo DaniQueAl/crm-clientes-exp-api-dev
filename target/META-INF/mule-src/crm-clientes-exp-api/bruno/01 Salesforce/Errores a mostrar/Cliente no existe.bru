@@ -1,0 +1,35 @@
+meta {
+  name: Cliente no existe
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base_url}}/clientes/111111111/deudas
+  body: none
+  auth: none
+}
+
+headers {
+  client_id: {{client_id}}
+  client_secret: {{client_secret}}
+  Accept: application/json
+  X-Correlation-ID: {{correlation_id}}
+}
+
+tests {
+  test("status 404", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+  const b = res.getBody();
+  test("meta", function () {
+    expect(b.meta._transactionId).to.equal(bru.getEnvVar("correlation_id"));
+    expect(b.meta).to.have.property("_rqDateTime");
+  });
+  test("headers", function () {
+    expect(res.getHeader("cache-control")).to.equal("no-store");
+  });
+  test("code CUSTOMER_NOT_FOUND", function () {
+    expect(b.errors[0].code).to.equal("CUSTOMER_NOT_FOUND");
+  });
+}

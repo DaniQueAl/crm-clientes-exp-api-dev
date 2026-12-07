@@ -1,0 +1,938 @@
+openapi: 3.0.0
+info:
+  title: crm-clientes-exp-api
+  version: 1.0.0
+  description: 'API de Experiencia para Salesforce Service Cloud (Integración I-03 Transbank). Consume los estándares base desde el API Fragment mulesoft-oas-common-fragment y expone consultas síncronas
+    hacia el ACL para deudas, abonos y retenciones.
+
+    '
+servers:
+- url: https://{host}/api/v1
+  description: Servidor de API de Experiencia Transbank
+  variables:
+    host:
+      default: localhost:8081
+      description: Host del entorno (Local, Desarrollo, QA, Producción)
+tags:
+- name: Deudas
+  description: I-03.1 Consulta de deudas vigentes de un cliente (Origen SITREL)
+- name: Abonos
+  description: I-03.2 Consulta de abonos y liquidaciones agrupados por día y comercio (Origen NLIQ)
+- name: Retenciones
+  description: I-03.3 Consulta de retenciones de un cliente (Origen Mantenedor de Retenciones)
+paths:
+  /clientes/{clienteId}/deudas:
+    get:
+      tags:
+      - Deudas
+      summary: I-03.1 Consulta de deudas de un cliente
+      description: 'Consulta en línea al ACL las deudas vigentes asociadas al RUT de un cliente. Si el cliente existe y no registra deudas en el período, responde HTTP 200 con lista vacía. La paginación
+        (_pagination) aplica sobre la colección data.deudas.
+
+        '
+      operationId: getClienteDeudas
+      security:
+      - BearerAuth: []
+        ClientIdAuth: []
+      parameters:
+      - name: clienteId
+        in: path
+        required: true
+        description: RUT del cliente con dígito verificador, sin puntos ni guion y con K mayúscula (máximo 9 caracteres).
+        schema:
+          type: string
+          minLength: 2
+          maxLength: 9
+          pattern: ^[0-9]{1,8}[0-9K]$
+        example: '765432103'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/SizeQuery'
+      responses:
+        '200':
+          description: Consulta ejecutada exitosamente (con registros o lista vacía).
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationIdHeader'
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+            Content-Security-Policy:
+              $ref: '#/components/headers/ContentSecurityPolicy'
+            X-Content-Type-Options:
+              $ref: '#/components/headers/XContentTypeOptions'
+            Referrer-Policy:
+              $ref: '#/components/headers/ReferrerPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeudasSuccessResponse'
+              examples:
+                conDatos:
+                  summary: Cliente con deuda (V1.1)
+                  value:
+                    meta:
+                      _clienteId: 99999999-9
+                      _msgId: c1a7e0b2-5d3f-4b8a-9e21-6f4d2c8b1a90
+                      _rqDateTime: '2026-11-12T10:15:30'
+                      _transactionId: 7d0f6a52-3c1e-4b8e-9a51-2f6c1d0b9e11
+                      _version: 1.0.0
+                    data:
+                      deudas:
+                      - tipoDeuda: Ret. Txs.
+                        numeroOperacion: 577291603810
+                        montoMoraPesos: 24500
+                        montoMoraDolar: 3
+                        diasMora: 64
+                        fechaVencimiento: '2026-09-08'
+                        tramoDeuda: TRAMO 61 A 90
+                        idRetencion: 35
+                        retencion: SERVICIO TBK(POR FACTURAR)
+                        codigoProducto: CR
+                        idComercio: '03201'
+                    _pagination:
+                      page: 1
+                      size: 20
+                      length: 1
+                sinDatos:
+                  summary: Cliente sin deuda (V1.2)
+                  value:
+                    meta:
+                      _clienteId: 99999999-9
+                      _msgId: c1a7e0b2-5d3f-4b8a-9e21-6f4d2c8b1a90
+                      _rqDateTime: '2026-11-12T10:15:30'
+                      _transactionId: 7d0f6a52-3c1e-4b8e-9a51-2f6c1d0b9e11
+                      _version: 1.0.0
+                    data:
+                      deudas: []
+                    _pagination:
+                      page: 1
+                      size: 20
+                      length: 0
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /clientes/{clienteId}/abonos:
+    get:
+      tags:
+      - Abonos
+      summary: I-03.2 Consulta de abonos y liquidaciones de un cliente
+      description: 'Consulta los abonos y liquidaciones de un cliente filtrados por rango de fechas, cuenta corriente y medio de pago. Devuelve abonosPorDia (completo) y abonosPorComercio (paginado mediante
+        _pagination).
+
+        '
+      operationId: getClienteAbonos
+      security:
+      - BearerAuth: []
+        ClientIdAuth: []
+      parameters:
+      - name: clienteId
+        in: path
+        required: true
+        description: RUT del cliente con dígito verificador, sin puntos ni guion y con K mayúscula (máximo 9 caracteres).
+        schema:
+          type: string
+          minLength: 2
+          maxLength: 9
+          pattern: ^[0-9]{1,8}[0-9K]$
+        example: '765432103'
+      - $ref: '#/components/parameters/CorrelationId'
+      - name: fecha-inicio
+        in: query
+        required: true
+        description: Inicio del período consultado en formato yyyy-MM-dd.
+        schema:
+          type: string
+          format: date
+        example: '2026-09-01'
+      - name: fecha-fin
+        in: query
+        required: true
+        description: Fin del período consultado en formato yyyy-MM-dd (igual o posterior a fecha-inicio).
+        schema:
+          type: string
+          format: date
+        example: '2026-09-30'
+      - name: cuenta-corriente
+        in: query
+        required: true
+        description: Número de cuenta corriente de abono consultada (enmascarada en logs).
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 30
+        example: '8635373'
+      - name: medio-pago
+        in: query
+        required: true
+        description: Medio de pago consultado.
+        schema:
+          type: string
+          enum:
+          - CREDITO
+          - DEBITO
+          - PREPAGO
+        example: DEBITO
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/SizeQuery'
+      responses:
+        '200':
+          description: Consulta ejecutada exitosamente (con movimientos o listas vacías).
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationIdHeader'
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+            Content-Security-Policy:
+              $ref: '#/components/headers/ContentSecurityPolicy'
+            X-Content-Type-Options:
+              $ref: '#/components/headers/XContentTypeOptions'
+            Referrer-Policy:
+              $ref: '#/components/headers/ReferrerPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AbonosSuccessResponse'
+              examples:
+                conDatos:
+                  summary: Abonos de un período (V2.1)
+                  value:
+                    meta:
+                      _clienteId: 99999999-9
+                      _msgId: c1a7e0b2-5d3f-4b8a-9e21-6f4d2c8b1a90
+                      _rqDateTime: '2026-11-12T10:15:30'
+                      _transactionId: 7d0f6a52-3c1e-4b8e-9a51-2f6c1d0b9e11
+                      _version: 1.0.0
+                    data:
+                      abonosPorDia:
+                      - fecha: '2026-09-05'
+                        montoAbono: 133800
+                        comisionAbono: 1619
+                        ivaAbono: 308
+                        montoAnulacion: 0
+                        comisionAnulacion: 0
+                        ivaAnulacion: 0
+                        montoCobro: 0
+                        ivaCobro: 0
+                        totalAbono: 131873
+                      abonosPorComercio:
+                      - codigoComercio: '03201'
+                        nombreFantasia: COMERCIO EJEMPLO
+                        totalAbonos: 131873
+                    _pagination:
+                      page: 1
+                      size: 20
+                      length: 1
+                sinDatos:
+                  summary: Período sin movimientos (V2.2)
+                  value:
+                    meta:
+                      _clienteId: 99999999-9
+                      _msgId: c1a7e0b2-5d3f-4b8a-9e21-6f4d2c8b1a90
+                      _rqDateTime: '2026-11-12T10:15:30'
+                      _transactionId: 7d0f6a52-3c1e-4b8e-9a51-2f6c1d0b9e11
+                      _version: 1.0.0
+                    data:
+                      abonosPorDia: []
+                      abonosPorComercio: []
+                    _pagination:
+                      page: 1
+                      size: 20
+                      length: 0
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /clientes/{clienteId}/retenciones:
+    get:
+      tags:
+      - Retenciones
+      summary: I-03.3 Consulta de retenciones de un cliente
+      description: 'Consulta en línea al ACL las retenciones asociadas al RUT del cliente. Si el cliente no registra retenciones, responde HTTP 200 con lista vacía. La paginación (_pagination) aplica sobre
+        la colección data.retenciones.
+
+        '
+      operationId: getClienteRetenciones
+      security:
+      - BearerAuth: []
+        ClientIdAuth: []
+      parameters:
+      - name: clienteId
+        in: path
+        required: true
+        description: RUT del cliente con dígito verificador, sin puntos ni guion y con K mayúscula (máximo 9 caracteres).
+        schema:
+          type: string
+          minLength: 2
+          maxLength: 9
+          pattern: ^[0-9]{1,8}[0-9K]$
+        example: '765432103'
+      - $ref: '#/components/parameters/CorrelationId'
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/SizeQuery'
+      responses:
+        '200':
+          description: Consulta ejecutada exitosamente (con retenciones o lista vacía).
+          headers:
+            X-Correlation-ID:
+              $ref: '#/components/headers/CorrelationIdHeader'
+            Cache-Control:
+              $ref: '#/components/headers/CacheControl'
+            Content-Security-Policy:
+              $ref: '#/components/headers/ContentSecurityPolicy'
+            X-Content-Type-Options:
+              $ref: '#/components/headers/XContentTypeOptions'
+            Referrer-Policy:
+              $ref: '#/components/headers/ReferrerPolicy'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RetencionesSuccessResponse'
+              examples:
+                conDatos:
+                  summary: Cliente con retenciones (V3.1)
+                  value:
+                    meta:
+                      _clienteId: 99999999-9
+                      _msgId: c1a7e0b2-5d3f-4b8a-9e21-6f4d2c8b1a90
+                      _rqDateTime: '2026-11-12T10:15:30'
+                      _transactionId: 7d0f6a52-3c1e-4b8e-9a51-2f6c1d0b9e11
+                      _version: 1.0.0
+                    data:
+                      retenciones:
+                      - fechaRetencion: '2026-10-14'
+                        motivoRetencion: Embargo
+                        montoRetencion: 250000
+                    _pagination:
+                      page: 1
+                      size: 20
+                      length: 1
+                sinDatos:
+                  summary: Cliente sin retenciones (V3.2)
+                  value:
+                    meta:
+                      _clienteId: 99999999-9
+                      _msgId: c1a7e0b2-5d3f-4b8a-9e21-6f4d2c8b1a90
+                      _rqDateTime: '2026-11-12T10:15:30'
+                      _transactionId: 7d0f6a52-3c1e-4b8e-9a51-2f6c1d0b9e11
+                      _version: 1.0.0
+                    data:
+                      retenciones: []
+                    _pagination:
+                      page: 1
+                      size: 20
+                      length: 0
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: 'Bearer authentication using a JWT access token (OAuth 2.0). The consumer must send the header `Authorization: Bearer <token>`. The token is validated by the API Manager policy (JWT signature/expiry
+        or OAuth 2.0 token introspection) before the request reaches the Mule application.'
+    ClientIdAuth:
+      type: apiKey
+      in: header
+      name: client_id
+      description: 'Client identification using the API Manager "Client ID enforcement" policy. The consumer must send both headers on every request: `client_id: <application client id>` and `client_secret:
+        <application client secret>`. The `client_secret` value is declared here for documentation purposes only; the policy validates both headers at the gateway.'
+      x-client-secret-header: client_secret
+  parameters:
+    SizeQuery:
+      name: size
+      in: query
+      required: false
+      description: Registros por página según estándar Transbank (mínimo 1, máximo 100, por defecto 20).
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+      example: 20
+    CorrelationId:
+      name: X-Correlation-ID
+      in: header
+      required: false
+      description: Optional tracking identifier provided by the consumer to correlate the request across systems, logs and monitoring tools. If omitted, the API (Mule Runtime) may generate one internally.
+      schema:
+        type: string
+        maxLength: 128
+        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+    Page:
+      name: page
+      in: query
+      required: false
+      description: Page number to retrieve, starting at 1. Used together with `pageSize`, `sort` and the `PaginationMetadata` response metadata.
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+        example: 1
+  headers:
+    CacheControl:
+      description: Impide el almacenamiento en caché de datos confidenciales.
+      schema:
+        type: string
+        example: no-store
+    ContentSecurityPolicy:
+      description: Política restrictiva de seguridad para respuestas API.
+      schema:
+        type: string
+        example: default-src 'none'
+    XContentTypeOptions:
+      description: Previene MIME-sniffing.
+      schema:
+        type: string
+        example: nosniff
+    ReferrerPolicy:
+      description: Evita el envío de información de referencia.
+      schema:
+        type: string
+        example: no-referrer
+    CorrelationIdHeader:
+      description: Correlation identifier of the request, returned in every response so the consumer can trace the full interaction across systems and logs.
+      schema:
+        type: string
+        maxLength: 128
+        example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+  schemas:
+    Meta:
+      type: object
+      required:
+      - _clienteId
+      - _msgId
+      - _rqDateTime
+      - _transactionId
+      - _version
+      properties:
+        _clienteId:
+          type: string
+          example: 99999999-9
+        _msgId:
+          type: string
+          format: uuid
+          example: c1a7e0b2-5d3f-4b8a-9e21-6f4d2c8b1a90
+        _rqDateTime:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$
+          example: '2026-11-12T10:15:30'
+        _transactionId:
+          type: string
+          format: uuid
+          example: 7d0f6a52-3c1e-4b8e-9a51-2f6c1d0b9e11
+        _version:
+          type: string
+          example: 1.0.0
+    TransbankPagination:
+      type: object
+      description: Estructura de paginación estándar de Transbank (Guía Estilos Productos API 3.2.2).
+      required:
+      - page
+      - size
+      - length
+      properties:
+        page:
+          type: integer
+          minimum: 1
+          example: 1
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+          example: 20
+        length:
+          type: integer
+          minimum: 0
+          example: 1
+    DeudaItem:
+      type: object
+      required:
+      - tipoDeuda
+      - numeroOperacion
+      - montoMoraPesos
+      - montoMoraDolar
+      - diasMora
+      - fechaVencimiento
+      - tramoDeuda
+      - codigoProducto
+      - idComercio
+      properties:
+        tipoDeuda:
+          type: string
+          example: Ret. Txs.
+        numeroOperacion:
+          type: integer
+          format: int64
+          example: 577291603810
+        montoMoraPesos:
+          type: number
+          example: 24500
+        montoMoraDolar:
+          type: number
+          example: 3
+        diasMora:
+          type: integer
+          example: 64
+        fechaVencimiento:
+          type: string
+          format: date
+          example: '2026-09-08'
+        tramoDeuda:
+          type: string
+          example: TRAMO 61 A 90
+        idRetencion:
+          type: integer
+          description: Identificador de retención asociado (opcional; presente solo cuando la deuda se origina por retención).
+          example: 35
+        retencion:
+          type: string
+          description: Descripción de la retención asociada (opcional; presente solo cuando la deuda se origina por retención).
+          example: SERVICIO TBK(POR FACTURAR)
+        codigoProducto:
+          type: string
+          example: CR
+        idComercio:
+          type: string
+          example: '03201'
+    DeudasSuccessResponse:
+      type: object
+      required:
+      - meta
+      - data
+      - _pagination
+      properties:
+        meta:
+          $ref: '#/components/schemas/Meta'
+        data:
+          type: object
+          required:
+          - deudas
+          properties:
+            deudas:
+              type: array
+              items:
+                $ref: '#/components/schemas/DeudaItem'
+        _pagination:
+          $ref: '#/components/schemas/TransbankPagination'
+    AbonoPorDiaItem:
+      type: object
+      required:
+      - fecha
+      - montoAbono
+      - comisionAbono
+      - ivaAbono
+      - montoAnulacion
+      - comisionAnulacion
+      - ivaAnulacion
+      - montoCobro
+      - ivaCobro
+      - totalAbono
+      properties:
+        fecha:
+          type: string
+          format: date
+          example: '2026-09-05'
+        montoAbono:
+          type: number
+          example: 133800
+        comisionAbono:
+          type: number
+          example: 1619
+        ivaAbono:
+          type: number
+          example: 308
+        montoAnulacion:
+          type: number
+          example: 0
+        comisionAnulacion:
+          type: number
+          example: 0
+        ivaAnulacion:
+          type: number
+          example: 0
+        montoCobro:
+          type: number
+          example: 0
+        ivaCobro:
+          type: number
+          example: 0
+        totalAbono:
+          type: number
+          example: 131873
+    AbonoPorComercioItem:
+      type: object
+      required:
+      - codigoComercio
+      - nombreFantasia
+      - totalAbonos
+      properties:
+        codigoComercio:
+          type: string
+          example: '03201'
+        nombreFantasia:
+          type: string
+          example: COMERCIO EJEMPLO
+        totalAbonos:
+          type: number
+          example: 131873
+    AbonosSuccessResponse:
+      type: object
+      required:
+      - meta
+      - data
+      - _pagination
+      properties:
+        meta:
+          $ref: '#/components/schemas/Meta'
+        data:
+          type: object
+          required:
+          - abonosPorDia
+          - abonosPorComercio
+          properties:
+            abonosPorDia:
+              type: array
+              items:
+                $ref: '#/components/schemas/AbonoPorDiaItem'
+            abonosPorComercio:
+              type: array
+              items:
+                $ref: '#/components/schemas/AbonoPorComercioItem'
+        _pagination:
+          $ref: '#/components/schemas/TransbankPagination'
+    RetencionItem:
+      type: object
+      required:
+      - fechaRetencion
+      - motivoRetencion
+      - montoRetencion
+      properties:
+        fechaRetencion:
+          type: string
+          format: date
+          example: '2026-10-14'
+        motivoRetencion:
+          type: string
+          description: Motivo de la retención aplicada al cliente.
+          enum:
+          - Boleta garantía
+          - Cobro de equipo
+          - Fraude
+          - Quiebra
+          - Embargo
+          - Factoring
+          example: Embargo
+        montoRetencion:
+          type: number
+          example: 250000
+    RetencionesSuccessResponse:
+      type: object
+      required:
+      - meta
+      - data
+      - _pagination
+      properties:
+        meta:
+          $ref: '#/components/schemas/Meta'
+        data:
+          type: object
+          required:
+          - retenciones
+          properties:
+            retenciones:
+              type: array
+              items:
+                $ref: '#/components/schemas/RetencionItem'
+        _pagination:
+          $ref: '#/components/schemas/TransbankPagination'
+    TransbankErrorResponse:
+      type: object
+      description: Estructura de error estándar de Transbank (Estándar manejo de errores y excepciones).
+      required:
+      - meta
+      - errors
+      properties:
+        meta:
+          $ref: '#/components/schemas/Meta'
+        errors:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required:
+            - status
+            - code
+            - title
+            - detalle
+            properties:
+              status:
+                type: integer
+                example: 422
+              code:
+                type: string
+                example: INVALID_DATE_RANGE
+              title:
+                type: string
+                example: Rango de fechas inválido
+              detalle:
+                type: string
+                example: La fecha final debe ser igual o posterior a la inicial.
+              source:
+                type: object
+                properties:
+                  parameter:
+                    type: string
+                    example: fecha-fin
+    ErrorResponse:
+      type: object
+      required:
+      - timestamp
+      - status
+      - error
+      - message
+      - correlationId
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+          description: Date and time when the error occurred (ISO 8601 / RFC 3339).
+          example: '2026-11-17T10:15:30.000Z'
+        status:
+          type: integer
+          description: HTTP status code of the error.
+          example: 400
+        error:
+          type: string
+          description: Short description of the error (HTTP reason phrase or error type).
+          example: Bad Request
+        message:
+          type: string
+          description: Human-readable detail about what caused the error.
+          example: The 'id' path parameter is required and must be a positive integer.
+        correlationId:
+          type: string
+          description: Tracking identifier used to correlate the request across systems and logs.
+          maxLength: 128
+          example: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+        details:
+          type: array
+          description: Optional list of specific validation or processing errors.
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+                description: Field or location related to the specific error.
+                example: id
+              issue:
+                type: string
+                description: Description of the specific issue.
+                example: must be a positive integer
+  responses:
+    UnprocessableEntity:
+      description: Error semántico de validación de negocio (INVALID_DATE_RANGE o VALUE_NOT_ALLOWED).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/TransbankErrorResponse'
+          examples:
+            invalidDateRange:
+              summary: Rango de fechas invertido (V2.4)
+              value:
+                meta:
+                  _clienteId: 99999999-9
+                  _msgId: c1a7e0b2-5d3f-4b8a-9e21-6f4d2c8b1a90
+                  _rqDateTime: '2026-11-12T10:15:30'
+                  _transactionId: 7d0f6a52-3c1e-4b8e-9a51-2f6c1d0b9e11
+                  _version: 1.0.0
+                errors:
+                - status: 422
+                  code: INVALID_DATE_RANGE
+                  title: Rango de fechas inválido
+                  detalle: La fecha final debe ser igual o posterior a la inicial.
+                  source:
+                    parameter: fecha-fin
+            valueNotAllowed:
+              summary: Valor no permitido en filtro (V2.5)
+              value:
+                meta:
+                  _clienteId: 99999999-9
+                  _msgId: c1a7e0b2-5d3f-4b8a-9e21-6f4d2c8b1a90
+                  _rqDateTime: '2026-11-12T10:15:30'
+                  _transactionId: 7d0f6a52-3c1e-4b8e-9a51-2f6c1d0b9e11
+                  _version: 1.0.0
+                errors:
+                - status: 422
+                  code: VALUE_NOT_ALLOWED
+                  title: Valor no permitido
+                  detalle: medio-pago admite CREDITO, DEBITO o PREPAGO.
+                  source:
+                    parameter: medio-pago
+    BadRequest:
+      description: Bad Request - The request is malformed or contains invalid parameters.
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationIdHeader'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            ErrorExample:
+              $ref: '#/components/examples/ErrorExample'
+    Unauthorized:
+      description: Unauthorized - Authentication credentials are missing or invalid.
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationIdHeader'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            UnauthorizedExample:
+              summary: Unauthorized error
+              value:
+                timestamp: '2026-11-17T10:15:30.000Z'
+                status: 401
+                error: Unauthorized
+                message: Authentication credentials are missing or invalid.
+                correlationId: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+    Forbidden:
+      description: Forbidden - The consumer is authenticated but not authorized to access the resource.
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationIdHeader'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            ForbiddenExample:
+              summary: Forbidden error
+              value:
+                timestamp: '2026-11-17T10:15:30.000Z'
+                status: 403
+                error: Forbidden
+                message: The consumer does not have permission to access this resource.
+                correlationId: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+    NotFound:
+      description: Not Found - The requested resource does not exist.
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationIdHeader'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            NotFoundExample:
+              summary: Not Found error
+              value:
+                timestamp: '2026-11-17T10:15:30.000Z'
+                status: 404
+                error: Not Found
+                message: The requested resource was not found.
+                correlationId: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+    TooManyRequests:
+      description: Too Many Requests - Rate limit exceeded. Retry the request later.
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationIdHeader'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            TooManyRequestsExample:
+              summary: Too Many Requests error
+              value:
+                timestamp: '2026-11-17T10:15:30.000Z'
+                status: 429
+                error: Too Many Requests
+                message: Rate limit exceeded. Please retry later.
+                correlationId: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+    InternalServerError:
+      description: Internal Server Error - An unexpected condition prevented the request from being processed.
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationIdHeader'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            InternalServerErrorExample:
+              summary: Internal Server Error
+              value:
+                timestamp: '2026-11-17T10:15:30.000Z'
+                status: 500
+                error: Internal Server Error
+                message: An unexpected error occurred while processing the request.
+                correlationId: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+    ServiceUnavailable:
+      description: Service Unavailable - A downstream dependency is temporarily unavailable or retries were exhausted.
+      headers:
+        X-Correlation-ID:
+          $ref: '#/components/headers/CorrelationIdHeader'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            ServiceUnavailableExample:
+              summary: Service Unavailable error
+              value:
+                timestamp: '2026-11-17T10:15:30.000Z'
+                status: 503
+                error: Service Unavailable
+                message: The service is temporarily unavailable. Please retry later.
+                correlationId: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+  examples:
+    ErrorExample:
+      summary: Example standard error response
+      value:
+        timestamp: '2026-11-17T10:15:30.000Z'
+        status: 400
+        error: Bad Request
+        message: The 'id' path parameter is required and must be a positive integer.
+        correlationId: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+        details:
+        - field: id
+          issue: must be a positive integer

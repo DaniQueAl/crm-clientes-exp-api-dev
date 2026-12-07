@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns:api-gateway="http://www.mulesoft.org/schema/mule/api-gateway"
+      xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+      xmlns:http="http://www.mulesoft.org/schema/mule/http"
+      xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit"
+      xmlns:os="http://www.mulesoft.org/schema/mule/os"
+      xmlns:secure-properties="http://www.mulesoft.org/schema/mule/secure-properties"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+        http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd
+        http://www.mulesoft.org/schema/mule/os http://www.mulesoft.org/schema/mule/os/current/mule-os.xsd
+        http://www.mulesoft.org/schema/mule/secure-properties http://www.mulesoft.org/schema/mule/secure-properties/current/mule-secure-properties.xsd
+http://www.mulesoft.org/schema/mule/api-gateway http://www.mulesoft.org/schema/mule/api-gateway/current/mule-api-gateway.xsd">
+
+    <!-- ===================== PROPERTIES ===================== -->
+
+    <!-- Default value for local execution; -Dmule.env=<dev|qa|uat|preprod|prod> overrides it -->
+    <global-property name="mule.env" value="local" doc:name="Default env"/>
+	<!-- TODO seguridad: mule.key no debe quedar en el codigo; pasarla como propiedad segura en el despliegue y eliminar esta linea -->
+	<global-property doc:name="Global Property" doc:id="696fab52-f519-43cd-af5e-4f66dcdcb59f" name="mule.key" value="eLfK9ooxRjE99rJO" />
+	
+    <configuration-properties file="config/config-common.yaml" doc:name="Common properties"/>
+    <configuration-properties file="config/config-${mule.env}.yaml" doc:name="Environment properties"/>
+
+    <!-- mule.key is NEVER committed: it is provided as a secure property at deployment -->
+    <secure-properties:config name="secure-properties-config"
+                              file="config/config-secure-${mule.env}.yaml"
+                              key="${mule.key}" doc:name="Secure properties">
+        <secure-properties:encrypt algorithm="AES" mode="CBC"/>
+    </secure-properties:config>
+
+    <!-- ===================== INBOUND (LISTENER / APIKIT) ===================== -->
+
+    <http:listener-config name="crm-clientes-exp-api-httpListenerConfig" doc:name="crm-clientes-exp-api-httpListenerConfig">
+        <http:listener-connection host="${http.host}" port="${http.port}" />
+    </http:listener-config>
+    <apikit:config name="crm-clientes-exp-api-config" api="resource::ddfdeeae-2cff-4d57-883d-9b5717a18a24:crm-clientes-exp-api:1.0.0:oas:zip:crm-clientes-exp-api.yaml" outboundHeadersMapName="outboundHeaders" httpStatusVarName="httpStatus" />
+    
+    <!-- ===================== OUTBOUND (CLIENTS) ===================== -->
+
+    <!-- System API: test-acl (API Clientes ACL). Ruta: ${acl.basePath}/{documentNumber}/... -->
+    <http:request-config name="acl-http-request-config"
+                         basePath="${acl.basePath}"
+                         responseTimeout="${acl.responseTimeout}" doc:name="ACL System API config">
+        <http:request-connection host="${acl.host}" port="${acl.port}" protocol="${acl.protocol}"/>
+    </http:request-config>
+
+    <!-- ===================== ENABLERS (HANDLERS) =====================
+	<api-gateway:autodiscovery apiId="${api.autodiscovery}" ignoreBasePath="true" doc:name="API Autodiscovery" doc:id="cca8c3e5-7f98-4623-b4f0-45c6191004af" flowRef="crm-clientes-exp-api-main" />
+ -->
+	<api-gateway:autodiscovery apiId="21343777" ignoreBasePath="true" doc:name="API Autodiscovery" doc:id="52d76f76-49a4-47fd-8b26-cd0bfbdee2c8" flowRef="crm-clientes-exp-api-main" />
+</mule>

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+      xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+
+    <!--
+        Manejo de errores I-03 (5.1 y 5.2). Cada bloque solo define vars.errorInfo
+        {status, code, title, detalle, parameter}; el cuerpo { meta, errors[] } se arma
+        en un solo lugar: dwl/error-response.dwl. El error del origen no se reenvia (regla 5).
+    -->
+    <error-handler name="global-error-handler">
+
+        <!-- ===== Contrato (APIkit) ===== -->
+        <on-error-propagate type="APIKIT:BAD_REQUEST" logException="false" doc:name="400 / 422 VALUE_NOT_ALLOWED">
+            <ee:transform doc:name="errorInfo">
+                <ee:variables>
+                    <ee:set-variable variableName="errorInfo"><![CDATA[%dw 2.0
+import * from dwl::Common
+output application/java
+---
+fromApikitBadRequest(error.description)]]></ee:set-variable>
+                </ee:variables>
+            </ee:transform>
+            <flow-ref name="build-error-response-subflow"/>
+        </on-error-propagate>
+        <on-error-propagate type="APIKIT:NOT_FOUND" logException="false" doc:name="404">
+            <set-variable variableName="errorInfo" value='#[{status: 404, code: "NOT_FOUND", title: "Recurso no encontrado.", detalle: "Revise la ruta de la consulta."}]'/>
+            <flow-ref name="build-error-response-subflow"/>
+        </on-error-propagate>
+        <on-error-propagate type="APIKIT:METHOD_NOT_ALLOWED" logException="false" doc:name="405">
+            <set-variable variableName="errorInfo" value='#[{status: 405, code: "METHOD_NOT_ALLOWED", title: "No fue posible realizar la consulta.", detalle: "Solo se permite GET. Contacte a soporte."}]'/>
+            <flow-ref name="build-error-response-subflow"/>
+        </on-error-propagate>
+        <on-error-propagate type="APIKIT:NOT_ACCEPTABLE" logException="false" doc:name="406">
+            <set-variable variableName="errorInfo" value='#[{status: 406, code: "NOT_ACCEPTABLE", title: "Formato no aceptado.", detalle: "Use Accept: application/json."}]'/>
+            <flow-ref name="build-error-response-subflow"/>
+        </on-error-propagate>
+        <on-error-propagate type="APIKIT:UNSUPPORTED_MEDIA_TYPE" logException="false" doc:name="415">
+            <set-variable variableName="errorInfo" value='#[{status: 415, code: "UNSUPPORTED_MEDIA_TYPE", title: "Formato no soportado.", detalle: "Use Content-Type: application/json."}]'/>
+            <flow-ref name="build-error-response-subflow"/>
+        </on-error-propagate>
+        <on-error-propagate type="APIKIT:NOT_IMPLEMENTED" logException="false" doc:name="501">
+            <set-variable variableName="errorInfo" value='#[{status: 501, code: "NOT_IMPLEMENTED", title: "Operación no implementada.", detalle: "Contacte a soporte."}]'/>
+            <flow-ref name="build-error-response-subflow"/>
+        </on-error-propagate>
+
+        <!-- ===== Reglas de negocio y errores del ACL (vars.errorInfo ya viene armado) ===== -->
+        <on-error-propagate type="APP:VALIDATION, APP:ORIGIN" logException="false" doc:name="Negocio / ACL">
+            <flow-ref name="build-error-response-subflow"/>
+        </on-error-propagate>
+
+        <!-- ===== Conexion con la System API ===== -->
+        <on-error-propagate type="HTTP:TIMEOUT" logException="true" doc:name="ORIGIN_TIMEOUT">
+            <set-variable variableName="errorInfo" value='#[{status: 500, code: "ORIGIN_TIMEOUT", title: "La consulta tardó demasiado.", detalle: "Intente nuevamente."}]'/>
+            <flow-ref name="build-error-response-subflow"/>
+        </on-error-propagate>
+        <on-error-propagate type="HTTP:CONNECTIVITY, HTTP:SERVICE_UNAVAILABLE, HTTP:RETRY_EXHAUSTED" logException="true" doc:name="ORIGIN_UNAVAILABLE">
+            <set-variable variableName="errorInfo" value='#[{status: 500, code: "ORIGIN_UNAVAILABLE", title: "El sistema de origen no está disponible.", detalle: "Intente nuevamente en unos minutos."}]'/>
+            <flow-ref name="build-error-response-subflow"/>
+        </on-error-propagate>
+
+        <!-- ===== Cualquier otro error: sin detalle interno ===== -->
+        <on-error-propagate type="ANY" logException="true" doc:name="INTERNAL_ERROR">
+            <set-variable variableName="errorInfo" value='#[{status: 500, code: "INTERNAL_ERROR", title: "No fue posible consultar.", detalle: "Intente nuevamente."}]'/>
+            <flow-ref name="build-error-response-subflow"/>
+        </on-error-propagate>
+    </error-handler>
+
+    <sub-flow name="build-error-response-subflow">
+        <set-variable variableName="httpStatus" value="#[vars.errorInfo.status default 500]" doc:name="httpStatus"/>
+        <ee:transform doc:name="Error estandar { meta, errors[] }">
+            <ee:message>
+                <ee:set-payload resource="dwl/error-response.dwl"/>
+            </ee:message>
+        </ee:transform>
+        <logger level="ERROR" category="crm-clientes-exp-api.audit" doc:name="Log error"
+                message='#[write({event: "ERROR", correlationId: correlationId, consumer: vars.audit.consumer, clienteId: vars.audit.clienteId, status: vars.httpStatus, code: vars.errorInfo.code, muleError: (error.errorType.namespace default "") ++ ":" ++ (error.errorType.identifier default "")}, "application/json", {indent: false})]'/>
+    </sub-flow>
+
+</mule>

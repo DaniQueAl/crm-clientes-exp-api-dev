@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+      xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+      xmlns:http="http://www.mulesoft.org/schema/mule/http"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+        http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+    <!-- I-03.3 Retenciones: ACL /withholdings -> data.retenciones -->
+    <sub-flow name="get-retenciones-handlerSub_Flow">
+        <flow-ref name="get-retenciones-clientSub_Flow" doc:name="ACL withholdings"/>
+        <flow-ref name="acl-validate-response-subflow" doc:name="Validar respuesta ACL"/>
+        <ee:transform doc:name="ACL -> I-03.3">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+import * from dwl::Common
+output application/json
+---
+{
+    meta: buildMeta(p('meta.clienteId'), vars.rqDateTime, correlationId, p('api.fullVersion')),
+    data: {
+        retenciones: (payload.data.withholdings default []) map {
+            fechaRetencion: $.date,
+            motivoRetencion: $.reason,
+            montoRetencion: $.amount
+        }
+    },
+    "_pagination": toPagination(payload.pagination, vars.page, vars.size)
+}]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+    </sub-flow>
+</mule>

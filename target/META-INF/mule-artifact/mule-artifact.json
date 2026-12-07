@@ -1,0 +1,64 @@
+{
+  "configs": [
+    "client/get-abonos-client.xml",
+    "commons/acl-common.xml",
+    "handler/get-abonos-handler.xml",
+    "client/get-deudas-client.xml",
+    "commons/error-handler.xml",
+    "crm-clientes-exp-api.xml",
+    "client/get-retenciones-client.xml",
+    "handler/get-deudas-handler.xml",
+    "commons/global.xml",
+    "handler/get-retenciones-handler.xml"
+  ],
+  "secureProperties": [
+    "mule.key"
+  ],
+  "supportedJavaVersions": [],
+  "redeploymentEnabled": true,
+  "name": "com.mycompany:crm-clientes-exp-api:1.0.0",
+  "minMuleVersion": "4.9.0",
+  "requiredProduct": "MULE_EE",
+  "classLoaderModelLoaderDescriptor": {
+    "id": "mule",
+    "attributes": {
+      "exportedPackages": [],
+      "exportedResources": [
+        "application-types.xml",
+        "client/get-abonos-client.xml",
+        "client/get-deudas-client.xml",
+        "client/get-retenciones-client.xml",
+        "commons/acl-common.xml",
+        "commons/error-handler.xml",
+        "commons/global.xml",
+        "config/config-common.yaml",
+        "config/config-dev.yaml",
+        "config/config-local.yaml",
+        "config/config-preprod.yaml",
+        "config/config-prod.yaml",
+        "config/config-qa.yaml",
+        "config/config-secure-dev.yaml",
+        "config/config-secure-local.yaml",
+        "config/config-secure-preprod.yaml",
+        "config/config-secure-prod.yaml",
+        "config/config-secure-qa.yaml",
+        "config/config-secure-uat.yaml",
+        "config/config-uat.yaml",
+        "crm-clientes-exp-api.xml",
+        "dwl/Common.dwl",
+        "dwl/error-response.dwl",
+        "handler/get-abonos-handler.xml",
+        "handler/get-deudas-handler.xml",
+        "handler/get-retenciones-handler.xml",
+        "log4j2.xml"
+      ]
+    }
+  },
+  "bundleDescriptorLoader": {
+    "id": "mule",
+    "attributes": {}
+  },
+  "javaSpecificationVersions": [
+    "17"
+  ]
+}

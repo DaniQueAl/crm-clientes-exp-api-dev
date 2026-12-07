@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+      xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+      xmlns:http="http://www.mulesoft.org/schema/mule/http"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+        http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+    <!-- Abono por dia: completo (lo acota el rango de fechas) -->
+    <sub-flow name="get-abonos-clientSub_Flow">
+        <http:request method="GET" doc:name="GET ACL /payouts" config-ref="acl-http-request-config"
+                      path="#['/' ++ vars.clienteId ++ '/payouts']">
+            <http:headers>#[vars.aclHeaders]</http:headers>
+            <http:query-params>#[vars.aclQuery ++ { page: 0, size: p('acl.payoutsPageSize') }]</http:query-params>
+            <http:response-validator>
+                <!-- Se aceptan todos los codigos: el error del ACL se traduce en acl-validate-response-subflow -->
+                <http:success-status-code-validator values="100..599"/>
+            </http:response-validator>
+        </http:request>
+    </sub-flow>
+
+    <!-- Abono por codigo de comercio: paginado (_pagination aplica aqui, I-03 4.3.3) -->
+    <sub-flow name="get-abonos-totales-clientSub_Flow">
+        <http:request method="GET" doc:name="GET ACL /payouts/totals" config-ref="acl-http-request-config"
+                      path="#['/' ++ vars.clienteId ++ '/payouts/totals']">
+            <http:headers>#[vars.aclHeaders]</http:headers>
+            <http:query-params>#[vars.aclQuery ++ { page: vars.page - 1, size: vars.size }]</http:query-params>
+            <http:response-validator>
+                <!-- Se aceptan todos los codigos: el error del ACL se traduce en acl-validate-response-subflow -->
+                <http:success-status-code-validator values="100..599"/>
+            </http:response-validator>
+        </http:request>
+    </sub-flow>
+</mule>

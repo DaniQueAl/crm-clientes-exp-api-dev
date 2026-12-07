@@ -1,0 +1,43 @@
+meta {
+  name: ACL 502 abonos
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{base_url}}/clientes/765432103/abonos?fecha-inicio=2026-11-01&fecha-fin=2026-11-07&cuenta-corriente=123456789&medio-pago=DEBITO
+  body: none
+  auth: none
+}
+
+params:query {
+  fecha-inicio: 2026-11-01
+  fecha-fin: 2026-11-07
+  cuenta-corriente: 123456789
+  medio-pago: DEBITO
+}
+
+headers {
+  client_id: {{client_id}}
+  client_secret: {{client_secret}}
+  Accept: application/json
+  X-Correlation-ID: {{correlation_id}}
+  X-Mock-Status: 502
+}
+
+tests {
+  test("status 500", function () {
+    expect(res.getStatus()).to.equal(500);
+  });
+  const b = res.getBody();
+  test("meta", function () {
+    expect(b.meta._transactionId).to.equal(bru.getEnvVar("correlation_id"));
+    expect(b.meta).to.have.property("_rqDateTime");
+  });
+  test("headers", function () {
+    expect(res.getHeader("cache-control")).to.equal("no-store");
+  });
+  test("code ORIGIN_ERROR", function () {
+    expect(b.errors[0].code).to.equal("ORIGIN_ERROR");
+  });
+}

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:apikit="http://www.mulesoft.org/schema/mule/mule-apikit" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/mule-apikit http://www.mulesoft.org/schema/mule/mule-apikit/current/mule-apikit.xsd http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd ">
+    <flow name="crm-clientes-exp-api-main">
+        <http:listener config-ref="crm-clientes-exp-api-httpListenerConfig" path="/api/v1/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers>#[(vars.outboundHeaders default {}) ++ {"Cache-Control": "no-store", "Content-Security-Policy": "default-src 'none'", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Correlation-ID": correlationId}]</http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body>#[payload]</http:body>
+                <http:headers>#[(vars.outboundHeaders default {}) ++ {"Cache-Control": "no-store", "Content-Security-Policy": "default-src 'none'", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Correlation-ID": correlationId}]</http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:router config-ref="crm-clientes-exp-api-config" />
+        <!-- Formato de error I-03 { meta, errors[] }: commons/error-handler.xml -->
+        <error-handler ref="global-error-handler"/>
+    </flow>
+    <flow name="crm-clientes-exp-api-console">
+        <http:listener config-ref="crm-clientes-exp-api-httpListenerConfig" path="/api/v1/console/*">
+            <http:response statusCode="#[vars.httpStatus default 200]">
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:response>
+            <http:error-response statusCode="#[vars.httpStatus default 500]">
+                <http:body>#[payload]</http:body>
+                <http:headers>#[vars.outboundHeaders default {}]</http:headers>
+            </http:error-response>
+        </http:listener>
+        <apikit:console config-ref="crm-clientes-exp-api-config" />
+        <error-handler>
+            <on-error-propagate type="APIKIT:NOT_FOUND">
+                <ee:transform doc:name="Transform Message">
+                    <ee:message>
+                        <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{message: "Resource not found"}]]></ee:set-payload>
+                    </ee:message>
+                    <ee:variables>
+                        <ee:set-variable variableName="httpStatus">404</ee:set-variable>
+                    </ee:variables>
+                </ee:transform>
+            </on-error-propagate>
+        </error-handler>
+    </flow>
+    <flow name="get:\clientes\(clienteId)\abonos:crm-clientes-exp-api-config">
+        <flow-ref name="init-request-subflow" doc:name="Contexto + auditoria"/>
+        <flow-ref name="get-abonos-handlerSub_Flow" doc:name="I-03.2 Abonos"/>
+    </flow>
+    <flow name="get:\clientes\(clienteId)\deudas:crm-clientes-exp-api-config">
+        <flow-ref name="init-request-subflow" doc:name="Contexto + auditoria"/>
+        <flow-ref name="get-deudas-handlerSub_Flow" doc:name="I-03.1 Deudas"/>
+    </flow>
+    <flow name="get:\clientes\(clienteId)\retenciones:crm-clientes-exp-api-config">
+        <flow-ref name="init-request-subflow" doc:name="Contexto + auditoria"/>
+        <flow-ref name="get-retenciones-handlerSub_Flow" doc:name="I-03.3 Retenciones"/>
+    </flow>
+    <flow name="get:\health:crm-clientes-exp-api-config">
+        <ee:transform doc:name="Transform Message">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+  timestamp: "2026-11-17T10:15:30.000Z",
+  status: 500,
+  error: "Internal Server Error",
+  message: "An unexpected error occurred while processing the request.",
+  correlationId: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+} as Object {encoding: "UTF-8", mediaType: "application/json"}]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+    </flow>
+</mule>

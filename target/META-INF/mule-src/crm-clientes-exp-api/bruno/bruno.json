@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "crm-clientes-exp-api",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

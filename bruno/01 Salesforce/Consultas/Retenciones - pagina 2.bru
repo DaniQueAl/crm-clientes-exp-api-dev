@@ -1,0 +1,41 @@
+meta {
+  name: Retenciones - pagina 2
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{base_url}}/clientes/765432103/retenciones?page=2&size=5
+  body: none
+  auth: none
+}
+
+params:query {
+  page: 2
+  size: 5
+}
+
+headers {
+  client_id: {{client_id}}
+  client_secret: {{client_secret}}
+  Accept: application/json
+  X-Correlation-ID: {{correlation_id}}
+}
+
+tests {
+  test("status 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+  const b = res.getBody();
+  test("meta", function () {
+    expect(b.meta._transactionId).to.equal(bru.getEnvVar("correlation_id"));
+    expect(b.meta).to.have.property("_rqDateTime");
+  });
+  test("headers", function () {
+    expect(res.getHeader("cache-control")).to.equal("no-store");
+  });
+  test("data.retenciones", function () {
+    expect(b.data.retenciones).to.be.an("array");
+    expect(b).to.have.property("_pagination");
+  });
+}

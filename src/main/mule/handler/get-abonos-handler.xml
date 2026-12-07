@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+      xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+      xmlns:http="http://www.mulesoft.org/schema/mule/http"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+        http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd">
+    <!-- I-03.2 Abonos y liquidaciones: ACL /payouts (por dia) + /payouts/totals (por comercio).
+         Si una agrupacion falla, toda la consulta es error (sin datos parciales, V2.6). -->
+    <sub-flow name="get-abonos-handlerSub_Flow">
+        <ee:transform doc:name="Validar rango y armar query ACL">
+            <ee:variables>
+                <ee:set-variable variableName="rangeError"><![CDATA[%dw 2.0
+import * from dwl::Common
+output application/java
+var fi = vars.query.'fecha-inicio' as Date
+var ff = vars.query.'fecha-fin' as Date
+var maxDays = p('acl.maxRangeDays') as Number
+---
+if (ff < fi)
+    errorInfo(422, "INVALID_DATE_RANGE", "Rango de fechas inválido.", "La fecha final debe ser igual o posterior a la inicial.", "fecha-fin")
+else if (daysBetween(fi, ff) > maxDays)
+    errorInfo(422, "INVALID_DATE_RANGE", "Rango de fechas inválido.", "El período de consulta no puede superar " ++ (maxDays as String) ++ " días.", "fecha-fin")
+else null]]></ee:set-variable>
+                <ee:set-variable variableName="aclQuery"><![CDATA[%dw 2.0
+import * from dwl::Common
+output application/java
+---
+{
+    startDate: vars.query.'fecha-inicio',
+    endDate: vars.query.'fecha-fin',
+    accounts: vars.query.'cuenta-corriente',
+    paymentMethods: medioPagoAcl[vars.query.'medio-pago']
+}]]></ee:set-variable>
+            </ee:variables>
+        </ee:transform>
+        <choice doc:name="Rango valido?">
+            <when expression="#[vars.rangeError != null]">
+                <set-variable variableName="errorInfo" value="#[vars.rangeError]" doc:name="errorInfo"/>
+                <raise-error type="APP:VALIDATION" description="Rango de fechas invalido"/>
+            </when>
+        </choice>
+        <flow-ref name="get-abonos-clientSub_Flow" doc:name="ACL payouts"/>
+        <flow-ref name="acl-validate-response-subflow" doc:name="Validar respuesta ACL"/>
+        <set-variable variableName="payouts" value="#[payload]" doc:name="payouts"/>
+        <flow-ref name="get-abonos-totales-clientSub_Flow" doc:name="ACL payouts/totals"/>
+        <flow-ref name="acl-validate-response-subflow" doc:name="Validar respuesta ACL"/>
+        <ee:transform doc:name="ACL -> I-03.2">
+            <ee:message>
+                <ee:set-payload><![CDATA[%dw 2.0
+import * from dwl::Common
+output application/json
+---
+{
+    meta: buildMeta(p('meta.clienteId'), vars.rqDateTime, correlationId, p('api.fullVersion')),
+    data: {
+        abonosPorDia: (vars.payouts.data.payouts default []) map {
+            fecha: $.date,
+            montoAbono: $.payoutAmount,
+            comisionAbono: $.payoutCommission,
+            ivaAbono: $.payoutVat,
+            montoAnulacion: $.cancellationAmount,
+            comisionAnulacion: $.cancellationCommission,
+            ivaAnulacion: $.cancellationVat,
+            montoCobro: $.chargeAmount,
+            ivaCobro: $.chargeVat,
+            totalAbono: $.totalPayout
+        },
+        abonosPorComercio: (payload.data.totals default []) map {
+            codigoComercio: $.commerceCode,
+            nombreFantasia: $.fantasyName,
+            totalAbonos: $.totalPayout
+        }
+    },
+    "_pagination": toPagination(payload.pagination, vars.page, vars.size)
+}]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+    </sub-flow>
+</mule>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>ddfdeeae-2cff-4d57-883d-9b5717a18a24</groupId>
+  <artifactId>crm-clientes-exp-api</artifactId>
+  <version>1.0.0</version>
+  <name>crm-clientes-exp-api</name>
+  <properties>
+    <classifier>oas</classifier>
+    <main>crm-clientes-exp-api.yaml</main>
+    <status>published</status>
+    <originalFormatVersion>3.0</originalFormatVersion>
+    <apiVersion>v1</apiVersion>
+    <projectId>e13c691a-2271-4d7e-a985-4491d006f610</projectId>
+    <branchId>master</branchId>
+    <commitId>984932f53537db0b58279c6c99c9d3c064f7ac30</commitId>
+    <keywords/>
+    <type>rest-api</type>
+    <mainFile>crm-clientes-exp-api.yaml</mainFile>
+  </properties>
+  <dependencies>
+    <dependency>
+      <groupId>ddfdeeae-2cff-4d57-883d-9b5717a18a24</groupId>
+      <version>1.0.0</version>
+      <type>zip</type>
+      <classifier>oas-components</classifier>
+      <artifactId>mulesoft-oas-common-fragment</artifactId>
+    </dependency>
+  </dependencies>
+  <repositories>
+    <repository>
+      <id>anypoint-exchange</id>
+      <url>http://maven.anypoint.mulesoft.com/api/v3/maven</url>
+    </repository>
+  </repositories>
+</project>
